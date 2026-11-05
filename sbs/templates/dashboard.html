@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block crumb %}Dashboard{% endblock %}
+{% block body %}
+<div class="row" style="justify-content:space-between;margin-bottom:16px">
+  <div>
+    <h1 style="margin-bottom:2px">Business overview</h1>
+    <p class="muted small" style="margin:0">Live figures from completed transactions · {{ store_name }}</p>
+  </div>
+  <div class="row">
+    <a class="btn" href="{{ url_for('reports.reports') }}">Reports</a>
+    <a class="btn primary" href="{{ url_for('billing.pos') }}">Open billing</a>
+  </div>
+</div>
+
+<div class="grid g4" style="margin-bottom:14px">
+  <div class="kpi">
+    <div class="lbl">Sales today</div>
+    <div class="val">{{ money(kpi_today.revenue) }} <small>{{ currency }}</small></div>
+    <div class="sub">{{ kpi_today.invoices }} invoice(s) · {{ items_today }} items sold</div>
+  </div>
+  <div class="kpi">
+    <div class="lbl">Last 7 days</div>
+    <div class="val">{{ money(kpi_week.revenue) }} <small>{{ currency }}</small></div>
+    <div class="sub">{{ kpi_week.invoices }} invoices</div>
+  </div>
+  <div class="kpi">
+    <div class="lbl">Month to date</div>
+    <div class="val">{{ money(kpi_month.revenue) }} <small>{{ currency }}</small></div>
+    <div class="sub">{{ kpi_month.invoices }} invoices</div>
+  </div>
+  <div class="kpi">
+    <div class="lbl">Average basket</div>
+    <div class="val">{{ money(kpi_today.avg_basket) }} <small>{{ currency }}</small></div>
+    <div class="sub">{{ low|length }} product(s) need reordering</div>
+  </div>
+</div>
+
+<div class="grid g-2-1" style="margin-bottom:14px">
+  <div class="card">
+    <div class="hd">
+      <h2 style="margin:0">Revenue · last 30 days</h2>
+      <span class="pill">{{ money(series|sum(attribute='revenue')) }} {{ currency }}</span>
+    </div>
+    <div class="bd">{{ chart_revenue|safe }}</div>
+  </div>
+  <div class="card">
+    <div class="hd"><h2 style="margin:0">Category mix</h2></div>
+    <div class="bd" style="display:flex;flex-direction:column;align-items:center">
+      {{ chart_cats|safe }}
+      <div class="legend" style="justify-content:center">
+        {% for c in cats[:6] %}
+        <span><i style="background:{{ ['#0f766e','#14b8a6','#f59e0b','#6366f1','#ef4444','#8b5cf6'][loop.index0] }}"></i>{{ c.label }}</span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="grid g-2-1" style="margin-bottom:14px">
+  <div class="card">
+    <div class="hd"><h2 style="margin:0">Top sellers (30 days)</h2><span class="pill grey">units</span></div>
+    <div class="bd">{{ chart_top|safe }}</div>
+  </div>
+  <div class="card">
+    <div class="hd"><h2 style="margin:0">AI sales forecast · next 7 days</h2>
+      <span class="pill blue">AIEngine</span></div>
+    <div class="bd">
+      {{ chart_forecast|safe }}
+      <p class="hint">Trend + weekday seasonality fitted on the last 120 days. Shaded band is the 90% prediction interval.</p>
+    </div>
+  </div>
+</div>
+
+<div class="grid g-1-2">
+  <div class="card">
+    <div class="hd"><h2 style="margin:0">Reorder alerts</h2>
+      <a class="btn sm" href="{{ url_for('catalog.inventory') }}">Inventory</a></div>
+    <div class="bd tight">
+      <table>
+        <thead><tr><th>Product</th><th class="num">Stock</th><th class="num">Reorder pt</th></tr></thead>
+        <tbody>
+        {% for p in low %}
+          <tr>
+            <td><a href="{{ url_for('reports.ai_insights', product=p.id) }}">{{ p.name }}</a>
+              {% if p.stock_qty == 0 %}<span class="pill red">out</span>{% endif %}</td>
+            <td class="num mono">{{ p.stock_qty }}</td>
+            <td class="num mono">{{ p.reorder_point|round(0)|int }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="3" class="empty">All products are above their reorder point.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="hd"><h2 style="margin:0">Demand forecast by product</h2>
+      <a class="btn sm" href="{{ url_for('reports.ai_insights') }}">Open AI insights</a></div>
+    <div class="bd tight">
+      <table>
+        <thead><tr><th>Product</th><th class="num">Daily demand</th><th class="num">Cover</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for p in plan %}
+          <tr>
+            <td>{{ p.name }}</td>
+            <td class="num mono">{{ p.daily_demand }}</td>
+            <td class="num mono">{{ p.days_of_cover if p.days_of_cover is not none else '—' }}{% if p.days_of_cover %} d{% endif %}</td>
+            <td>{% if p.urgent %}<span class="pill amber">reorder</span>{% else %}<span class="pill green">ok</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

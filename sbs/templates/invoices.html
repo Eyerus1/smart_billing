@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Invoices{% endblock %}
+{% block crumb %}Invoices{% endblock %}
+{% block body %}
+<div class="card">
+  <div class="hd">
+    <h2 style="margin:0">Transaction history</h2>
+    <form method="get" class="row" style="margin:0">
+      <input name="q" value="{{ q }}" placeholder="Invoice no. or customer" style="width:200px">
+      <input type="date" name="from" value="{{ date_from }}" style="width:150px">
+      <input type="date" name="to" value="{{ date_to }}" style="width:150px">
+      <button class="btn" type="submit">Filter</button>
+      <a class="btn ghost" href="{{ url_for('billing.invoices') }}">Reset</a>
+    </form>
+  </div>
+  <div class="bd tight">
+    <table>
+      <thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Cashier</th>
+        <th class="num">Total</th><th>Method</th><th></th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr>
+          <td class="mono">{{ r.invoice_no }}</td>
+          <td class="small">{{ r.created_at[:16] }}</td>
+          <td>{{ r.customer or 'Walk-in' }}</td>
+          <td class="small muted">{{ r.cashier or '—' }}</td>
+          <td class="num mono">{{ money(r.total) }}</td>
+          <td><span class="pill grey">{{ r.payment_method }}</span></td>
+          <td style="text-align:right"><a class="btn sm" href="{{ url_for('billing.receipt', invoice_id=r.id) }}">View</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7" class="empty">No invoices match this filter.</td></tr>
+      {% endfor %}
+      </tbody>
+      {% if rows %}
+      <tfoot><tr><td colspan="4">{{ rows|length }} invoice(s) shown</td>
+        <td class="num mono">{{ money(rows|sum(attribute='total')) }}</td><td colspan="2"></td></tr></tfoot>
+      {% endif %}
+    </table>
+  </div>
+</div>
+{% endblock %}

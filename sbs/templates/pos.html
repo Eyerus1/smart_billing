@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block title %}Billing{% endblock %}
+{% block crumb %}Billing / Point of sale{% endblock %}
+{% block body %}
+<div class="grid g-2-1">
+  <div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="hd">
+        <h2 style="margin:0">Product search</h2>
+        <form method="get" action="{{ url_for('billing.pos') }}" class="row" style="margin:0">
+          <input name="q" value="{{ q }}" placeholder="Name, code or category…" style="width:230px">
+          <button class="btn" type="submit">Search</button>
+          {% if q %}<a class="btn ghost" href="{{ url_for('billing.pos') }}">Clear</a>{% endif %}
+        </form>
+      </div>
+      <div class="bd tight">
+        <div class="scroll">
+        <table>
+          <thead><tr><th>Code</th><th>Product</th><th>Category</th><th class="num">Price</th><th class="num">Stock</th><th></th></tr></thead>
+          <tbody>
+          {% for p in products %}
+            <tr>
+              <td class="mono small">{{ p.code }}</td>
+              <td>{{ p.name }}</td>
+              <td class="small muted">{{ p.category or '—' }}</td>
+              <td class="num mono">{{ money(p.unit_price) }}</td>
+              <td class="num mono">
+                {% if p.stock_qty <= 0 %}<span class="pill red">0</span>
+                {% elif p.stock_qty <= p.reorder_level %}<span class="pill amber">{{ p.stock_qty }}</span>
+                {% else %}{{ p.stock_qty }}{% endif %}
+              </td>
+              <td style="text-align:right">
+                <form method="post" action="{{ url_for('billing.add', pid=p.id) }}" class="row" style="justify-content:flex-end;gap:5px">
+                  <input name="qty" type="number" value="1" min="1" max="{{ p.stock_qty }}" style="width:58px" {% if p.stock_qty<=0 %}disabled{% endif %}>
+                  <button class="btn sm primary" {% if p.stock_qty<=0 %}disabled{% endif %}>Add</button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6" class="empty">No products match “{{ q }}”.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hd"><h2 style="margin:0">✦ Recommended for this basket</h2><span class="pill blue">AIEngine · lift model</span></div>
+      <div class="bd">
+        <div class="grid g4">
+        {% for r in recs %}
+          <div style="border:1px solid var(--line);border-radius:9px;padding:11px">
+            <b style="font-size:13px">{{ r.name }}</b>
+            <div class="small muted">{{ r.reason }}</div>
+            <div class="row" style="justify-content:space-between;margin-top:8px">
+              <span class="mono small">{{ money(r.price) }} {{ currency }}</span>
+              <form method="post" action="{{ url_for('billing.add', pid=r.id) }}">
+                <input type="hidden" name="qty" value="1">
+                <button class="btn sm" {% if r.stock_qty<=0 %}disabled{% endif %}>Add</button>
+              </form>
+            </div>
+          </div>
+        {% else %}
+          <p class="muted small" style="margin:0">Not enough transaction history yet to build recommendations.</p>
+        {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card" style="position:sticky;top:64px">
+      <div class="hd">
+        <h2 style="margin:0">Current bill</h2>
+        <span class="pill">{{ lines|length }} line(s)</span>
+      </div>
+      <div class="bd tight">
+        <table>
+          <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Total</th><th></th></tr></thead>
+          <tbody>
+          {% for ln in lines %}
+            <tr {% if ln.short %}style="background:#fff7ed"{% endif %}>
+              <td>{{ ln.product.name }}<div class="small muted">{{ money(ln.product.unit_price) }} each</div></td>
+              <td class="num">
+                <form method="post" action="{{ url_for('billing.set_qty', pid=ln.product.id) }}">
+                  <input name="qty" type="number" value="{{ ln.qty }}" min="0" max="{{ ln.product.stock_qty }}"
+                         onchange="this.form.submit()" style="width:56px;padding:3px 6px;text-align:right">
+                </form>
+              </td>
+              <td class="num mono">{{ money(ln.line_total) }}</td>
+              <td style="text-align:right">
+                <form method="post" action="{{ url_for('billing.remove', pid=ln.product.id) }}">
+                  <button class="btn sm danger" title="Remove">×</button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="4" class="empty">Basket is empty. Add a product to begin.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if lines %}
+      <div class="bd" style="border-top:1px solid var(--line)">
+        <form method="post" action="{{ url_for('billing.checkout') }}" id="pay">
+          <div class="row" style="justify-content:space-between;font-size:13px;margin-bottom:6px">
+            <span class="muted">Subtotal</span><b class="mono">{{ money(subtotal) }}</b>
+          </div>
+          <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px">
+            <span class="muted">Discount</span>
+            <input name="discount" id="discount" type="number" step="0.01" min="0" value="{{ '%.2f'|format(discount) }}"
+                   style="width:100px;text-align:right;padding:4px 8px" oninput="recalc()">
+          </div>
+          <div class="row" style="justify-content:space-between;font-size:13px;margin-bottom:6px">
+            <span class="muted">VAT ({{ tax_rate|round(0)|int }}%)</span><b class="mono" id="taxv">{{ money(tax) }}</b>
+          </div>
+          <div class="row" style="justify-content:space-between;font-size:17px;padding:8px 0;border-top:1px solid var(--line)">
+            <b>Total</b><b class="mono" id="totalv">{{ money(total) }} {{ currency }}</b>
+          </div>
+
+          <div class="field" style="margin-top:10px">
+            <label class="f">Customer (optional, links loyalty &amp; history)</label>
+            <select name="customer_id">
+              <option value="">Walk-in customer</option>
+              {% for c in customers %}<option value="{{ c.id }}">{{ c.name }} · {{ c.code }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="grid g2">
+            <div class="field">
+              <label class="f">Payment method</label>
+              <select name="payment_method">
+                <option value="cash">Cash</option>
+                <option value="telebirr">Telebirr</option>
+                <option value="card">Card</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="f">Amount received</label>
+              <input name="amount_paid" id="paid" type="number" step="0.01" value="{{ '%.2f'|format(total) }}">
+            </div>
+          </div>
+          <div class="row" style="justify-content:space-between;font-size:13px;margin-bottom:10px">
+            <span class="muted">Change due</span><b class="mono" id="changev">0.00</b>
+          </div>
+          <button class="btn primary" style="width:100%;justify-content:center" type="submit">Complete sale &amp; print receipt</button>
+        </form>
+        <form method="post" action="{{ url_for('billing.clear') }}" style="margin-top:8px">
+          <button class="btn" style="width:100%;justify-content:center">Void basket</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+const TOTAL = {{ '%.2f'|format(total) }};
+let current = TOTAL;
+async function recalc(){
+  const d = document.getElementById('discount').value || 0;
+  const r = await fetch("{{ url_for('billing.api_totals') }}?discount=" + encodeURIComponent(d));
+  const j = await r.json();
+  document.getElementById('totalv').textContent = j.total.toFixed(2) + " {{ currency }}";
+  document.getElementById('taxv').textContent = j.tax.toFixed(2);
+  current = j.total;
+  document.getElementById('paid').value = current.toFixed(2);
+  change();
+}
+function change(){
+  const p = parseFloat(document.getElementById('paid').value || 0);
+  document.getElementById('changev').textContent = (p - current).toFixed(2);
+}
+document.getElementById('paid').addEventListener('input', change);
+document.getElementById('pay').addEventListener('submit', e => {
+  const p = parseFloat(document.getElementById('paid').value || 0);
+  if (p + 0.001 < current) { e.preventDefault(); alert('Amount received is less than the total.'); }
+});
+change();
+</script>
+{% endblock %}

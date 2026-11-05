@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}First-time setup{% endblock %}
+{% block public %}
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:30px;background:var(--bg)">
+  <div class="card" style="max-width:520px;width:100%">
+    <div class="hd" style="display:block">
+      <div class="pill">First run</div>
+      <h1 style="margin:8px 0 2px;font-size:19px">Create the administrator account</h1>
+      <p class="muted small" style="margin:0">
+        The database is empty. There are no default accounts. This form runs once, and after the
+        administrator exists it is disabled permanently.
+      </p>
+    </div>
+    <div class="bd">
+      <form method="post" action="{{ url_for('auth.setup') }}">
+        <div class="grid g2">
+          <div class="field">
+            <label class="f" for="username">Username *</label>
+            <input id="username" name="username" value="{{ form.get('username','') }}" required autofocus>
+          </div>
+          <div class="field">
+            <label class="f" for="full_name">Full name *</label>
+            <input id="full_name" name="full_name" value="{{ form.get('full_name','') }}" required>
+          </div>
+        </div>
+        <div class="field"><label class="f" for="email">E-mail</label>
+          <input id="email" name="email" type="email" value="{{ form.get('email','') }}"></div>
+        <div class="field"><label class="f" for="phone">Phone</label>
+          <input id="phone" name="phone" value="{{ form.get('phone','') }}"></div>
+        <div class="grid g2">
+          <div class="field"><label class="f" for="password">Password *</label>
+            <input id="password" name="password" type="password" minlength="8" required></div>
+          <div class="field"><label class="f" for="confirm">Repeat password *</label>
+            <input id="confirm" name="confirm" type="password" minlength="8" required></div>
+        </div>
+        <button class="btn primary" style="width:100%;justify-content:center" type="submit">
+          Create administrator
+        </button>
+      </form>
+      <p class="hint" style="margin-top:12px">
+        After this, use <b>Users &amp; roles</b> to create the manager and cashier accounts, and set
+        the store name, VAT rate and currency under <b>Settings</b>.
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

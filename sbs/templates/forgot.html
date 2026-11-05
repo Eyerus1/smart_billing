@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Forgot password{% endblock %}
+{% block public %}
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:30px">
+  <div class="card" style="max-width:430px;width:100%">
+    <div class="hd"><h2 style="margin:0">Reset your password</h2></div>
+    <div class="bd">
+      <p class="small muted">Enter your username. The system generates a one-time reset code
+        (UC-03). In a production deployment this code is delivered by e-mail.</p>
+      <form method="post" action="{{ url_for('auth.forgot_password') }}">
+        <div class="field">
+          <label class="f" for="u">Username</label>
+          <input id="u" name="username" value="{{ username }}" required>
+        </div>
+        <button class="btn primary" type="submit">Generate reset code</button>
+      </form>
+
+      {% if code %}
+      <div class="flash info" style="margin-top:16px">
+        Reset code: <b style="font-family:monospace;font-size:15px">{{ code }}</b>
+      </div>
+      <form method="post" action="{{ url_for('auth.reset_password') }}" style="margin-top:8px">
+        <input type="hidden" name="username" value="{{ username }}">
+        <input type="hidden" name="code" value="{{ code }}">
+        <div class="field"><label class="f">Reset code</label><input name="code" value="{{ code }}"></div>
+        <div class="field"><label class="f">New password</label><input name="password" type="password" minlength="6" required></div>
+        <button class="btn primary" type="submit">Set new password</button>
+      </form>
+      {% endif %}
+      <p style="margin-top:14px"><a class="small" href="{{ url_for('auth.login') }}">Back to sign in</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

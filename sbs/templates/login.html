@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block public %}
+<div class="login-wrap">
+  <div class="login-hero">
+    <div>
+      <div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8fd6cd">
+        Debre Berhan University · Information System
+      </div>
+      <h1 style="margin-top:14px">Smart Billing System<br>with AI-Based Features</h1>
+      <p>Automated billing, live inventory control, sales reporting and forecasting for
+         Mesob Supermarket. One transaction updates stock, revenue and the demand model.</p>
+    </div>
+    <div style="display:flex;gap:26px;font-size:12.5px;color:#b6e3dd">
+      <div><b style="color:#fff;display:block;font-size:17px">UC-01 – UC-23</b>use cases implemented</div>
+      <div><b style="color:#fff;display:block;font-size:17px">3 models</b>forecast · reorder · recommend</div>
+      <div><b style="color:#fff;display:block;font-size:17px">ISO-week</b>role-based access</div>
+    </div>
+  </div>
+  <div class="login-form">
+    <div class="login-box">
+      <h1 style="margin-bottom:4px">Sign in</h1>
+      <p class="muted small" style="margin-top:0">Use the credentials issued by your administrator.</p>
+      <form method="post" action="{{ url_for('auth.login', next=request.args.get('next')) }}" style="margin-top:18px">
+        <div class="field">
+          <label class="f" for="username">Username or E-mail</label>
+          <input id="username" name="username" value="{{ username }}" autocomplete="username" placeholder="Staff username or customer e-mail" required autofocus>
+        </div>
+        <div class="field">
+          <label class="f" for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="btn primary" style="width:100%;justify-content:center" type="submit">Sign in</button>
+      </form>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+        <a class="small" href="{{ url_for('auth.forgot_password') }}">Forgot password?</a>
+        <a class="small" href="{{ url_for('auth.signup') }}"><b>Create an account (Sign up)</b></a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

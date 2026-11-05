@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Inventory{% endblock %}
+{% block crumb %}Inventory{% endblock %}
+{% block body %}
+<div class="row" style="justify-content:space-between;margin-bottom:14px">
+  <div>
+    <h1 style="margin:0">Inventory control</h1>
+    <p class="muted small" style="margin:0">Stock levels merged with AI reorder points (UC-09, UC-18)</p>
+  </div>
+  <a class="btn" href="{{ url_for('reports.reports', preset='30') }}">Inventory report</a>
+</div>
+
+<div class="grid g4" style="margin-bottom:14px">
+  <div class="kpi"><div class="lbl">Stock value</div><div class="val">{{ money(total_value) }} <small>{{ currency }}</small></div><div class="sub">at selling price</div></div>
+  <div class="kpi"><div class="lbl">Units on hand</div><div class="val">{{ stock_units }}</div><div class="sub">across all products</div></div>
+  <div class="kpi"><div class="lbl">Reorder alerts</div><div class="val">{{ low|length }}</div><div class="sub">stock at or below reorder point</div></div>
+  <div class="kpi"><div class="lbl">Out of stock</div><div class="val">{{ low|selectattr('stock_qty','equalto',0)|list|length }}</div><div class="sub">cannot be sold</div></div>
+</div>
+
+<div class="card" style="margin-bottom:14px">
+  <div class="hd"><h2 style="margin:0">Low-stock alerts &amp; AI replenishment plan</h2>
+    <span class="pill blue">forecast-driven reorder point</span></div>
+  <div class="bd tight">
+    <table>
+      <thead><tr><th>Product</th><th>Category</th><th class="num">Stock</th><th class="num">Reorder level</th>
+        <th class="num">Daily demand</th><th class="num">Reorder point</th><th class="num">Days cover</th>
+        <th class="num">Suggested order</th><th></th></tr></thead>
+      <tbody>
+      {% for p in plan %}
+        <tr {% if p.urgent %}style="background:#fffdf5"{% endif %}>
+          <td><a href="{{ url_for('reports.ai_insights', product=p.id) }}">{{ p.name }}</a>
+            {% if p.urgent %}<span class="pill amber">reorder</span>{% endif %}
+            {% if p.stock_qty == 0 %}<span class="pill red">out</span>{% endif %}</td>
+          <td class="small muted">{{ p.category or '—' }}</td>
+          <td class="num mono">{{ p.stock_qty }}</td>
+          <td class="num mono small">{{ p.reorder_level }}</td>
+          <td class="num mono">{{ p.daily_demand }}</td>
+          <td class="num mono small">{{ p.reorder_point|round(0)|int }}</td>
+          <td class="num mono">{{ p.days_of_cover if p.days_of_cover is not none else '—' }}</td>
+          <td class="num mono">{% if p.suggested_order %}<b>{{ p.suggested_order }}</b>{% else %}—{% endif %}</td>
+          <td style="text-align:right">
+            {% if current_user.role in ['admin','manager'] %}
+            <form method="post" action="{{ url_for('catalog.adjust', pid=p.id) }}" class="row" style="justify-content:flex-end;gap:4px">
+              <input name="delta" type="number" value="{{ p.suggested_order or 0 }}" style="width:74px;padding:3px 6px">
+              <input type="hidden" name="reason" value="Restock from supplier">
+              <button class="btn sm">Receive</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="hd"><h2 style="margin:0">Stock movement log</h2><span class="pill grey">latest 40</span></div>
+  <div class="bd tight">
+    <table>
+      <thead><tr><th>When</th><th>Product</th><th class="num">Change</th><th>Reason</th></tr></thead>
+      <tbody>
+      {% for m in movements %}
+        <tr>
+          <td class="small mono">{{ m.created_at[:16] }}</td>
+          <td>{{ m.product }} <span class="small muted">{{ m.code }}</span></td>
+          <td class="num mono" style="color:{{ '#15803d' if m.change_qty>0 else '#b91c1c' }}">{{ '%+d'|format(m.change_qty) }}</td>
+          <td class="small">{{ m.reason }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="empty">No stock movements recorded yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

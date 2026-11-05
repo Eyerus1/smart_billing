@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}AI insights{% endblock %}
+{% block crumb %}AI insights{% endblock %}
+{% block body %}
+<div class="row" style="justify-content:space-between;margin-bottom:14px">
+  <div>
+    <h1 style="margin:0">AI analysis</h1>
+    <p class="muted small" style="margin:0">Demand forecasting, replenishment planning and recommendations · UC-15, UC-23</p>
+  </div>
+  <div class="row">
+    <span class="pill {{ 'green' if bt.accuracy and bt.accuracy >= 70 else 'amber' }}">
+      Backtest accuracy: {{ bt.accuracy if bt.accuracy is not none else 'n/a' }}%
+    </span>
+    <span class="pill grey">{{ bt.n }} hold-out days</span>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:14px">
+  <div class="bd">
+    <form method="get" class="row" style="margin:0">
+      <div class="field" style="margin:0;min-width:280px"><label class="f">Product</label>
+        <select name="product">
+          {% for p in products %}<option value="{{ p.id }}" {{ 'selected' if pid|int==p.id }}>{{ p.name }} ({{ p.code }})</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field" style="margin:0"><label class="f">Horizon (days)</label>
+        <select name="horizon" style="width:120px">
+          {% for h in [7,14,30] %}<option value="{{ h }}" {{ 'selected' if horizon==h }}>{{ h }}</option>{% endfor %}
+        </select>
+      </div>
+      <button class="btn primary" type="submit">Analyse</button>
+    </form>
+  </div>
+</div>
+
+{% if selected and fc %}
+<div class="grid g4" style="margin-bottom:14px">
+  <div class="kpi"><div class="lbl">Average daily demand</div><div class="val">{{ fc.avg_daily }} <small>units</small></div><div class="sub">90-day mean</div></div>
+  <div class="kpi"><div class="lbl">Last 14 days</div><div class="val">{{ fc.recent_daily }} <small>units/day</small></div>
+    <div class="sub">{{ '%+.1f'|format(fc.trend_pct) }}% vs history</div></div>
+  <div class="kpi"><div class="lbl">Forecast horizon</div><div class="val">{{ fc.points|sum(attribute='qty')|round(0)|int }} <small>units</small></div>
+    <div class="sub">next {{ horizon }} days</div></div>
+  <div class="kpi"><div class="lbl">Model confidence</div><div class="val">{{ fc.confidence }}%</div><div class="sub">residual σ = {{ fc.sigma }}</div></div>
+</div>
+
+<div class="grid g2" style="margin-bottom:14px">
+  <div class="card">
+    <div class="hd"><h2 style="margin:0">{{ selected.name }} — history</h2><span class="pill grey">60 days</span></div>
+    <div class="bd">{{ chart_hist|safe }}</div>
+  </div>
+  <div class="card">
+    <div class="hd"><h2 style="margin:0">Forecast — next {{ horizon }} days</h2><span class="pill blue">90% interval</span></div>
+    <div class="bd">{{ chart_fc|safe }}</div>
+  </div>
+</div>
+
+<div class="grid g-2-1" style="margin-bottom:14px">
+  <div class="card">
+    <div class="hd"><h2 style="margin:0">Forecast table</h2></div>
+    <div class="bd tight"><div class="scroll">
+      <table>
+        <thead><tr><th>Date</th><th>Day</th><th class="num">Forecast</th><th class="num">Low</th><th class="num">High</th></tr></thead>
+        <tbody>
+        {% for p in fc.points %}
+          <tr><td class="mono small">{{ p.date }}</td><td class="small muted">{{ p.weekday }}</td>
+            <td class="num mono"><b>{{ p.qty }}</b></td><td class="num mono small">{{ p.low }}</td>
+            <td class="num mono small">{{ p.high }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div></div>
+  </div>
+  <div class="card">
+    <div class="hd"><h2 style="margin:0">✦ Recommended add-ons</h2></div>
+    <div class="bd">
+      {% for r in recs %}
+        <div style="padding:9px 0;border-bottom:1px solid var(--line)">
+          <div class="row" style="justify-content:space-between"><b style="font-size:13px">{{ r.name }}</b>
+            <span class="mono small">{{ money(r.price) }}</span></div>
+          <div class="small muted">{{ r.reason }} · lift {{ r.lift }}</div>
+        </div>
+      {% else %}<p class="muted small">Not enough history for this product.</p>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="grid g-2-1" style="margin-bottom:14px">
+  <div class="card">
+    <div class="hd"><h2 style="margin:0">Revenue forecast · next 7 days</h2>
+      <span class="pill">{{ money(rev_fc|sum(attribute='revenue')) }} {{ currency }}</span></div>
+    <div class="bd">{{ chart_rev|safe }}</div>
+  </div>
+  <div class="card">
+    <div class="hd"><h2 style="margin:0">Frequently bought together</h2></div>
+    <div class="bd tight"><div class="scroll" style="max-height:250px">
+      <table>
+        <thead><tr><th>Pair</th><th class="num">Baskets</th></tr></thead>
+        <tbody>
+        {% for b in basket %}
+          <tr><td class="small">{{ b.a }} <span class="muted">+</span> {{ b.b }}</td>
+            <td class="num mono">{{ b.n }}</td></tr>
+        {% else %}<tr><td colspan="2" class="empty">Not enough co-purchase data.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="hd"><h2 style="margin:0">Replenishment plan — every active product</h2>
+    <span class="pill blue">reorder point = lead-time demand + safety stock</span></div>
+  <div class="bd tight"><div class="scroll">
+    <table>
+      <thead><tr><th>Product</th><th class="num">Stock</th><th class="num">Daily demand</th>
+        <th class="num">Reorder point</th><th class="num">Days cover</th><th class="num">Suggested order</th><th></th></tr></thead>
+      <tbody>
+      {% for p in plan %}
+        <tr {% if p.urgent %}style="background:#fffdf5"{% endif %}>
+          <td class="small">{{ p.name }}</td>
+          <td class="num mono">{{ p.stock_qty }}</td>
+          <td class="num mono">{{ p.daily_demand }}</td>
+          <td class="num mono small">{{ p.reorder_point|round(0)|int }}</td>
+          <td class="num mono">{{ p.days_of_cover if p.days_of_cover is not none else '—' }}</td>
+          <td class="num mono">{{ p.suggested_order or '—' }}</td>
+          <td>{% if p.urgent %}<span class="pill amber">reorder</span>{% else %}<span class="pill green">ok</span>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div></div>
+</div>
+
+<p class="hint" style="margin-top:12px">
+  Models: (1) ordinary least squares trend + weekday seasonality per product;
+  (2) reorder point = daily demand × lead time + z·σ·√lead time, with the service level
+  configured in Settings; (3) market-basket lift ranking blended with the customer's own
+  purchase history. Backtest is a 14-day hold-out over the 25 best-selling products.
+</p>
+{% endblock %}

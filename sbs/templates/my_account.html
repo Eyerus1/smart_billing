@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}My purchases{% endblock %}
+{% block crumb %}My purchases &amp; rewards{% endblock %}
+{% block body %}
+<h1 style="margin-bottom:2px">Welcome, {{ c.name }}</h1>
+<p class="muted small">Customer account {{ c.code }} · loyalty points are earned automatically at checkout.</p>
+
+<div class="grid g3" style="margin:16px 0">
+  <div class="kpi"><div class="lbl">Loyalty points</div><div class="val">{{ c.loyalty_points }}</div><div class="sub">1 point per 100 ETB</div></div>
+  <div class="kpi"><div class="lbl">Total spent</div><div class="val">{{ money(total) }} <small>{{ currency }}</small></div></div>
+  <div class="kpi"><div class="lbl">Visits</div><div class="val">{{ history|length }}</div></div>
+</div>
+
+<div class="card">
+  <div class="hd"><h2 style="margin:0">My purchase history</h2></div>
+  <div class="bd tight">
+    <table>
+      <thead><tr><th>Invoice</th><th>Date</th><th class="num">Total</th><th>Method</th><th></th></tr></thead>
+      <tbody>
+      {% for h in history %}
+        <tr>
+          <td class="mono small">{{ h.invoice_no }}</td>
+          <td class="small">{{ h.created_at[:16] }}</td>
+          <td class="num mono">{{ money(h.total) }}</td>
+          <td><span class="pill grey">{{ h.payment_method }}</span></td>
+          <td style="text-align:right"><a class="btn sm" href="{{ url_for('billing.receipt', invoice_id=h.id) }}">Receipt</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="empty">No purchases yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

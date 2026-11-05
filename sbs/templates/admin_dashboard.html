@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Administration{% endblock %}
+{% block crumb %}Administration{% endblock %}
+{% block body %}
+<div class="row" style="justify-content:space-between;margin-bottom:14px">
+  <div>
+    <h1 style="margin:0">Administration</h1>
+    <p class="muted small" style="margin:0">Users, roles, settings, backup and audit · UC-19 to UC-22</p>
+  </div>
+  <form method="post" action="{{ url_for('admin.backup') }}">
+    <button class="btn primary" type="submit">Create database backup</button>
+  </form>
+</div>
+
+<div class="grid g4" style="margin-bottom:14px">
+  <div class="kpi"><div class="lbl">Users</div><div class="val">{{ counts.users }}</div>
+    <div class="sub">{% for r in by_role %}{{ r.role }} {{ r.n }}{% if not loop.last %} · {% endif %}{% endfor %}</div></div>
+  <div class="kpi"><div class="lbl">Active products</div><div class="val">{{ counts.products }}</div><div class="sub">{{ counts.customers }} customers</div></div>
+  <div class="kpi"><div class="lbl">Transactions</div><div class="val">{{ counts.invoices }}</div><div class="sub">{{ counts.items }} line items</div></div>
+  <div class="kpi"><div class="lbl">Database</div><div class="val">{{ db_size|round(0)|int }} <small>KB</small></div>
+    <div class="sub">revenue recorded {{ money(counts.revenue) }}</div></div>
+</div>
+
+<div class="grid g-2-1">
+  <div class="card">
+    <div class="hd"><h2 style="margin:0">Recent audit trail</h2>
+      <a class="btn sm" href="{{ url_for('admin.audit') }}">Full log</a></div>
+    <div class="bd tight">
+      <table>
+        <thead><tr><th>When</th><th>User</th><th>Action</th><th>Detail</th></tr></thead>
+        <tbody>
+        {% for a in recent %}
+          <tr><td class="small mono">{{ a.created_at[:16] }}</td>
+            <td class="small">{{ a.full_name or a.username or '—' }}</td>
+            <td><span class="pill grey">{{ a.action }}</span></td>
+            <td class="small muted">{{ a.detail or '' }}</td></tr>
+        {% else %}<tr><td colspan="4" class="empty">No activity logged yet.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="hd"><h2 style="margin:0">Backups</h2></div>
+      <div class="bd tight">
+        <table>
+          <tbody>
+          {% for b in backups %}
+            <tr><td class="small mono">{{ b }}</td>
+              <td style="text-align:right"><a class="btn sm" href="{{ url_for('admin.download_backup', name=b) }}">Download</a></td></tr>
+          {% else %}<tr><td class="empty">No backups yet.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="hd"><h2 style="margin:0">Quick actions</h2></div>
+      <div class="bd grid" style="gap:8px">
+        <a class="tile" href="{{ url_for('admin.users') }}"><b>Users &amp; roles</b><span>Create accounts, assign administrator, manager or cashier roles</span></a>
+        <a class="tile" href="{{ url_for('admin.settings') }}"><b>System settings</b><span>VAT rate, store details, lead time, service level</span></a>
+        <a class="tile" href="{{ url_for('reports.reports') }}"><b>Reports</b><span>Sales, product and inventory reports with CSV export</span></a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

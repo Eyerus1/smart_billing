@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Audit trail{% endblock %}
+{% block crumb %}Audit trail{% endblock %}
+{% block body %}
+<div class="row" style="justify-content:space-between;margin-bottom:14px">
+  <div>
+    <h1 style="margin:0">Audit trail</h1>
+    <p class="muted small" style="margin:0">Every sign-in, sale, settings change and backup is recorded.</p>
+  </div>
+  <a class="btn" href="{{ url_for('admin.dashboard') }}">Back</a>
+</div>
+<div class="card">
+  <div class="bd tight"><div class="scroll" style="max-height:none">
+    <table>
+      <thead><tr><th>#</th><th>When</th><th>User</th><th>Action</th><th>Detail</th></tr></thead>
+      <tbody>
+      {% for a in rows %}
+        <tr><td class="mono small muted">{{ a.id }}</td>
+          <td class="small mono">{{ a.created_at }}</td>
+          <td class="small">{{ a.full_name or a.username or '—' }}</td>
+          <td><span class="pill grey">{{ a.action }}</span></td>
+          <td class="small muted">{{ a.detail or '' }}</td></tr>
+      {% else %}<tr><td colspan="5" class="empty">No entries.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{
+ "pos": {
+  "median_ms": 16.0,
+  "min_ms": 15.3,
+  "max_ms": 43.1
+ },
+ "pos_search": {
+  "median_ms": 14.5,
+  "min_ms": 14.3,
+  "max_ms": 14.7
+ },
+ "dashboard": {
+  "median_ms": 52.3,
+  "min_ms": 50.8,
+  "max_ms": 62.7
+ },
+ "inventory": {
+  "median_ms": 33.3,
+  "min_ms": 32.1,
+  "max_ms": 84.2
+ },
+ "reports_30d": {
+  "median_ms": 31.1,
+  "min_ms": 30.0,
+  "max_ms": 42.4
+ },
+ "reports_365d": {
+  "median_ms": 54.4,
+  "min_ms": 53.9,
+  "max_ms": 57.1
+ },
+ "ai_page": {
+  "median_ms": 180.4,
+  "min_ms": 178.9,
+  "max_ms": 190.9
+ },
+ "api_forecast": {
+  "median_ms": 2.2,
+  "min_ms": 1.9,
+  "max_ms": 2.9
+ },
+ "products": {
+  "median_ms": 3.4,
+  "min_ms": 3.3,
+  "max_ms": 12.8
+ },
+ "invoices": {
+  "median_ms": 4.6,
+  "min_ms": 4.4,
+  "max_ms": 8.7
+ },
+ "forecast_compute": 1.6,
+ "recommend_compute": 29.1,
+ "reorder_plan_compute": 30.2,
+ "counts": {
+  "products": 42,
+  "invoices": 4187,
+  "items": 22354,
+  "customers": 40,
+  "movements": 5
+ },
+ "checkout": {
+  "median_ms": 7.1,
+  "min_ms": 7.1,
+  "max_ms": 7.1
+ },
+ "checkout_products": [
+  2,
+  5
+ ]
+}

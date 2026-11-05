@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block crumb %}Reports{% endblock %}
+{% block body %}
+<div class="row" style="justify-content:space-between;margin-bottom:14px">
+  <div>
+    <h1 style="margin:0">Sales &amp; inventory reports</h1>
+    <p class="muted small" style="margin:0">{{ date_from }} → {{ date_to }} · UC-12, UC-13, UC-14</p>
+  </div>
+  <div class="row">
+    <a class="btn" href="{{ url_for('reports.export_csv', kind='sales', preset=preset, **{'from': date_from, 'to': date_to}) }}">↓ Sales CSV</a>
+    <a class="btn" href="{{ url_for('reports.export_csv', kind='products', preset=preset, **{'from': date_from, 'to': date_to}) }}">↓ Products CSV</a>
+    <a class="btn" href="{{ url_for('reports.export_csv', kind='inventory', preset=preset, **{'from': date_from, 'to': date_to}) }}">↓ Inventory CSV</a>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:14px">
+  <div class="bd">
+    <form method="get" class="row" style="margin:0">
+      <div class="field" style="margin:0"><label class="f">Preset</label>
+        <select name="preset" style="width:150px">
+          {% for v, l in [('7','Last 7 days'),('30','Last 30 days'),('90','Last 90 days'),('365','Last 12 months'),('custom','Custom range')] %}
+          <option value="{{ v }}" {{ 'selected' if preset==v }}>{{ l }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field" style="margin:0"><label class="f">From</label><input type="date" name="from" value="{{ date_from }}" style="width:160px"></div>
+      <div class="field" style="margin:0"><label class="f">To</label><input type="date" name="to" value="{{ date_to }}" style="width:160px"></div>
+      <button class="btn primary" type="submit">Apply</button>
+    </form>
+  </div>
+</div>
+
+<div class="grid g4" style="margin-bottom:14px">
+  <div class="kpi"><div class="lbl">Revenue</div><div class="val">{{ money(summary.revenue) }} <small>{{ currency }}</small></div><div class="sub">{{ summary.invoices }} invoices</div></div>
+  <div class="kpi"><div class="lbl">Units sold</div><div class="val">{{ units }}</div><div class="sub">{{ summary.avg_basket|round(2) }} avg basket</div></div>
+  <div class="kpi"><div class="lbl">Discounts given</div><div class="val">{{ money(summary.discount) }}</div><div class="sub">VAT collected {{ money(summary.tax) }}</div></div>
+  <div class="kpi"><div class="lbl">Net of VAT</div><div class="val">{{ money(summary.revenue - summary.tax) }}</div><div class="sub">taxable turnover</div></div>
+</div>
+
+<div class="grid g-2-1" style="margin-bottom:14px">
+  <div class="card">
+    <div class="hd"><h2 style="margin:0">Daily revenue</h2></div>
+    <div class="bd">{{ chart_day|safe }}</div>
+  </div>
+  <div class="card">
+    <div class="hd"><h2 style="margin:0">Revenue by category</h2></div>
+    <div class="bd" style="display:flex;flex-direction:column;align-items:center">
+      {{ chart_cat|safe }}
+      <div class="legend" style="justify-content:center">
+        {% for c in by_cat[:6] %}<span><i style="background:{{ ['#0f766e','#14b8a6','#f59e0b','#6366f1','#ef4444','#8b5cf6'][loop.index0] }}"></i>{{ c.label }}</span>{% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="grid g2" style="margin-bottom:14px">
+  <div class="card">
+    <div class="hd"><h2 style="margin:0">Top products by revenue</h2></div>
+    <div class="bd">{{ chart_product|safe }}</div>
+  </div>
+  <div class="card">
+    <div class="hd"><h2 style="margin:0">Cashier performance</h2></div>
+    <div class="bd">{{ chart_cashier|safe }}</div>
+  </div>
+</div>
+
+<div class="grid g2" style="margin-bottom:14px">
+  <div class="card">
+    <div class="hd"><h2 style="margin:0">Product sales detail</h2></div>
+    <div class="bd tight"><div class="scroll">
+      <table>
+        <thead><tr><th>Product</th><th class="num">Qty</th><th class="num">Revenue</th><th class="num">Gross profit</th></tr></thead>
+        <tbody>
+        {% for r in by_product %}
+          <tr><td class="small">{{ r.product }}</td><td class="num mono">{{ r.qty }}</td>
+            <td class="num mono">{{ money(r.revenue) }}</td>
+            <td class="num mono" style="color:{{ '#15803d' if r.profit>0 else '#b91c1c' }}">{{ money(r.profit) }}</td></tr>
+        {% else %}<tr><td colspan="4" class="empty">No sales in this period.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div></div>
+  </div>
+  <div class="card">
+    <div class="hd"><h2 style="margin:0">Payment methods &amp; cashiers</h2></div>
+    <div class="bd tight">
+      <table>
+        <thead><tr><th>Method</th><th class="num">Invoices</th><th class="num">Value</th></tr></thead>
+        <tbody>
+        {% for m in by_method %}
+          <tr><td><span class="pill grey">{{ m.label }}</span></td><td class="num mono">{{ m.invoices }}</td>
+            <td class="num mono">{{ money(m.value) }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      <table style="margin-top:6px">
+        <thead><tr><th>Cashier</th><th class="num">Invoices</th><th class="num">Revenue</th></tr></thead>
+        <tbody>
+        {% for c in by_cashier %}
+          <tr><td class="small">{{ c.cashier }}</td><td class="num mono">{{ c.invoices }}</td>
+            <td class="num mono">{{ money(c.revenue) }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="hd"><h2 style="margin:0">Inventory status report</h2><span class="pill grey">UC-14</span></div>
+  <div class="bd tight"><div class="scroll">
+    <table>
+      <thead><tr><th>Code</th><th>Product</th><th>Category</th><th class="num">Sold</th>
+        <th class="num">Stock</th><th class="num">Reorder</th><th class="num">Stock value</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for r in stock %}
+        <tr>
+          <td class="mono small">{{ r.code }}</td>
+          <td class="small">{{ r.name }}</td>
+          <td class="small muted">{{ r.category }}</td>
+          <td class="num mono">{{ r.sold }}</td>
+          <td class="num mono">{{ r.stock_qty }}</td>
+          <td class="num mono small">{{ r.reorder_level }}</td>
+          <td class="num mono">{{ money(r.stock_value) }}</td>
+          <td>{% if r.stock_qty==0 %}<span class="pill red">out</span>
+              {% elif r.stock_qty<=r.reorder_level %}<span class="pill amber">low</span>
+              {% else %}<span class="pill green">ok</span>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div></div>
+</div>
+{% endblock %}

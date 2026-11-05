@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block crumb %}Users &amp; roles{% endblock %}
+{% block body %}
+<div class="row" style="justify-content:space-between;margin-bottom:14px">
+  <div>
+    <h1 style="margin:0">Users &amp; roles</h1>
+    <p class="muted small" style="margin:0">Role-based access control · UC-19, UC-20</p>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:14px">
+  <div class="bd tight">
+    <table>
+      <thead><tr><th>Username</th><th>Full name</th><th>Role</th><th>E-mail</th><th>Status</th><th>Created</th><th></th></tr></thead>
+      <tbody>
+      {% for u in rows %}
+        <tr>
+          <td class="mono">{{ u.username }}</td>
+          <td>{{ u.full_name }}</td>
+          <td><span class="pill {{ {'admin':'red','manager':'blue','cashier':'green','customer':'grey'}[u.role] }}">{{ u.role }}</span></td>
+          <td class="small muted">{{ u.email or '—' }}</td>
+          <td>{% if u.status=='active' %}<span class="pill green">active</span>{% else %}<span class="pill grey">disabled</span>{% endif %}</td>
+          <td class="small muted">{{ u.created_at[:10] }}</td>
+          <td style="text-align:right;white-space:nowrap">
+            <button class="btn sm" onclick='editUser({{ u.id }}, {{ u.username|tojson }}, {{ u.full_name|tojson }}, {{ u.role|tojson }}, {{ (u.email or "")|tojson }}, {{ (u.phone or "")|tojson }}, {{ u.status|tojson }})'>Edit</button>
+            {% if u.id != current_user.id %}
+            <form method="post" action="{{ url_for('admin.user_delete', uid=u.id) }}" style="display:inline"
+                  onsubmit="return confirm('Remove this user account?')">
+              <button class="btn sm danger">Delete</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="grid g2">
+  <div class="card">
+    <div class="hd"><h2 style="margin:0" id="utitle">Create user</h2></div>
+    <div class="bd">
+      <form method="post" action="{{ url_for('admin.user_save') }}">
+        <input type="hidden" name="id" id="u_id">
+        <div class="grid g2">
+          <div class="field"><label class="f">Username *</label><input name="username" id="u_username" required></div>
+          <div class="field"><label class="f">Full name *</label><input name="full_name" id="u_fullname" required></div>
+          <div class="field"><label class="f">Role</label>
+            <select name="role" id="u_role">
+              <option value="cashier">Cashier</option>
+              <option value="manager">Manager</option>
+              <option value="admin">Administrator</option>
+              <option value="customer">Customer</option>
+            </select>
+          </div>
+          <div class="field"><label class="f">Status</label>
+            <select name="status" id="u_status"><option value="active">Active</option><option value="disabled">Disabled</option></select>
+          </div>
+          <div class="field"><label class="f">E-mail</label><input name="email" id="u_email" type="email"></div>
+          <div class="field"><label class="f">Phone</label><input name="phone" id="u_phone"></div>
+        </div>
+        <div class="field"><label class="f">Password (min 6 chars, leave blank to keep current)</label>
+          <input name="password" type="password" minlength="6"></div>
+        <button class="btn primary" type="submit">Save user</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="hd"><h2 style="margin:0">Permission matrix</h2></div>
+    <div class="bd tight">
+      <table>
+        <thead><tr><th>Function</th><th>Admin</th><th>Manager</th><th>Cashier</th></tr></thead>
+        <tbody>
+          <tr><td>Manage users</td><td><span class="pill green">yes</span></td><td>—</td><td>—</td></tr>
+          <tr><td>Manage products</td><td><span class="pill green">yes</span></td><td><span class="pill green">yes</span></td><td>view</td></tr>
+          <tr><td>Process billing</td><td><span class="pill green">yes</span></td><td>view</td><td><span class="pill green">yes</span></td></tr>
+          <tr><td>Manage inventory</td><td><span class="pill green">yes</span></td><td><span class="pill green">yes</span></td><td>via sales</td></tr>
+          <tr><td>Generate reports</td><td><span class="pill green">yes</span></td><td><span class="pill green">yes</span></td><td>daily only</td></tr>
+          <tr><td>AI prediction</td><td>view</td><td><span class="pill green">yes</span></td><td>view</td></tr>
+          <tr><td>System settings</td><td><span class="pill green">yes</span></td><td>—</td><td>—</td></tr>
+        </tbody>
+      </table>
+      <p class="hint" style="padding:0 12px 12px">Enforced server-side by the <code>@roles()</code> decorator on every route — not only hidden in the interface.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+function editUser(id, username, fullname, role, email, phone, status){
+  document.getElementById('utitle').textContent = 'Edit user';
+  u_id.value = id; u_username.value = username; u_fullname.value = fullname;
+  u_role.value = role; u_email.value = email; u_phone.value = phone; u_status.value = status;
+  window.scrollTo({top: document.body.scrollHeight, behavior:'smooth'});
+}
+</script>
+{% endblock %}

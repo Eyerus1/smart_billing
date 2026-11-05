@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Products{% endblock %}
+{% block crumb %}Product catalog{% endblock %}
+{% block body %}
+<div class="row" style="justify-content:space-between;margin-bottom:14px">
+  <div>
+    <h1 style="margin:0">Product catalog</h1>
+    <p class="muted small" style="margin:0">{{ rows|length }} product(s) · UC-16 / UC-17</p>
+  </div>
+  {% if can_edit %}
+  <button class="btn primary" onclick="document.getElementById('newform').scrollIntoView({behavior:'smooth'})">+ New product</button>
+  {% endif %}
+</div>
+
+<div class="card" style="margin-bottom:14px">
+  <div class="hd">
+    <form method="get" class="row" style="margin:0">
+      <input name="q" value="{{ q }}" placeholder="Search name or code" style="width:210px">
+      <select name="category" style="width:180px">
+        <option value="">All categories</option>
+        {% for c in cats %}<option value="{{ c }}" {{ 'selected' if c==cat }}>{{ c }}</option>{% endfor %}
+      </select>
+      <select name="status" style="width:130px">
+        <option value="active" {{ 'selected' if status=='active' }}>Active</option>
+        <option value="inactive" {{ 'selected' if status=='inactive' }}>Inactive</option>
+        <option value="all" {{ 'selected' if status=='all' }}>All</option>
+      </select>
+      <button class="btn" type="submit">Filter</button>
+    </form>
+  </div>
+  <div class="bd tight">
+    <table>
+      <thead><tr><th>Code</th><th>Product</th><th>Category</th><th class="num">Cost</th>
+        <th class="num">Price</th><th class="num">Margin</th><th class="num">Stock</th><th class="num">Reorder</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      {% for p in rows %}
+        <tr>
+          <td class="mono small">{{ p.code }}</td>
+          <td><b>{{ p.name }}</b><div class="small muted">{{ p.unit }}</div></td>
+          <td class="small">{{ p.category or '—' }}</td>
+          <td class="num mono small">{{ money(p.cost_price) }}</td>
+          <td class="num mono">{{ money(p.unit_price) }}</td>
+          <td class="num mono small">
+            {% if p.unit_price %}{{ ((p.unit_price-p.cost_price)/p.unit_price*100)|round(1) }}%{% else %}—{% endif %}
+          </td>
+          <td class="num mono">
+            {% if p.stock_qty <= 0 %}<span class="pill red">0</span>
+            {% elif p.stock_qty <= p.reorder_level %}<span class="pill amber">{{ p.stock_qty }}</span>
+            {% else %}{{ p.stock_qty }}{% endif %}
+          </td>
+          <td class="num mono small">{{ p.reorder_level }}</td>
+          <td>{% if p.status=='active' %}<span class="pill green">active</span>{% else %}<span class="pill grey">inactive</span>{% endif %}</td>
+          <td style="text-align:right;white-space:nowrap">
+            {% if can_edit %}
+            <button class="btn sm" onclick='editProduct({{ p.id }}, {{ p.code|tojson }}, {{ p.name|tojson }}, {{ (p.category or "")|tojson }}, {{ p.unit|tojson }}, {{ p.unit_price }}, {{ p.cost_price }}, {{ p.reorder_level }}, {{ p.stock_qty }})'>Edit</button>
+            <form method="post" action="{{ url_for('catalog.product_toggle', pid=p.id) }}" style="display:inline">
+              <button class="btn sm">{{ 'Disable' if p.status=='active' else 'Enable' }}</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="10" class="empty">No products found.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if can_edit %}
+<div class="card" id="newform">
+  <div class="hd"><h2 style="margin:0" id="formtitle">Add product</h2></div>
+  <div class="bd">
+    <form method="post" action="{{ url_for('catalog.product_save') }}">
+      <input type="hidden" name="id" id="f_id">
+      <div class="grid g4">
+        <div class="field"><label class="f">Code *</label><input name="code" id="f_code" required></div>
+        <div class="field"><label class="f">Name *</label><input name="name" id="f_name" required></div>
+        <div class="field"><label class="f">Category</label>
+          <input name="category" id="f_category" list="catlist" placeholder="e.g. Beverages">
+          <datalist id="catlist">{% for c in cats %}<option value="{{ c }}">{% endfor %}</datalist>
+        </div>
+        <div class="field"><label class="f">Unit</label><input name="unit" id="f_unit" value="pcs"></div>
+      </div>
+      <div class="grid g4">
+        <div class="field"><label class="f">Selling price *</label><input name="unit_price" id="f_price" type="number" step="0.01" min="0" required></div>
+        <div class="field"><label class="f">Cost price</label><input name="cost_price" id="f_cost" type="number" step="0.01" min="0" value="0"></div>
+        <div class="field"><label class="f">Reorder level</label><input name="reorder_level" id="f_reorder" type="number" min="0" value="10"></div>
+        <div class="field"><label class="f">Stock quantity</label><input name="stock_qty" id="f_stock" type="number" min="0" value="0"></div>
+      </div>
+      <button class="btn primary" type="submit">Save product</button>
+      <a class="btn ghost" href="{{ url_for('catalog.products') }}">Cancel</a>
+    </form>
+  </div>
+</div>
+<script>
+function editProduct(id, code, name, category, unit, price, cost, reorder, stock){
+  document.getElementById('formtitle').textContent = 'Edit product';
+  document.getElementById('f_id').value = id;
+  document.getElementById('f_code').value = code;
+  document.getElementById('f_name').value = name;
+  document.getElementById('f_category').value = category;
+  document.getElementById('f_unit').value = unit;
+  document.getElementById('f_price').value = price;
+  document.getElementById('f_cost').value = cost;
+  document.getElementById('f_reorder').value = reorder;
+  document.getElementById('f_stock').value = stock;
+  document.getElementById('newform').scrollIntoView({behavior:'smooth'});
+}
+</script>
+{% endif %}
+{% endblock %}

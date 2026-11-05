@@ -1,0 +1,268 @@
+{
+ "products": 42,
+ "categories": 9,
+ "customers": 40,
+ "users": 5,
+ "invoices": 4187,
+ "items": 22354,
+ "revenue": 5729267.56,
+ "avg_basket": 1368.3466825889657,
+ "first_day": "2026-05-07",
+ "last_day": "2026-11-02",
+ "stock_value": 415014.0,
+ "units": 34894,
+ "gross_profit": 870401.0,
+ "top_products": [
+  {
+   "name": "Sunflower Oil 3L",
+   "qty": 1576,
+   "revenue": 977120.0
+  },
+  {
+   "name": "Teff Flour 5kg",
+   "qty": 1405,
+   "revenue": 674400.0
+  },
+  {
+   "name": "Sunflower Oil 1L",
+   "qty": 1795,
+   "revenue": 421825.0
+  },
+  {
+   "name": "Eggs (30 pcs)",
+   "qty": 1413,
+   "revenue": 367380.0
+  },
+  {
+   "name": "White Rice 5kg",
+   "qty": 998,
+   "revenue": 319360.0
+  }
+ ],
+ "by_method": [
+  {
+   "m": "card",
+   "n": 496,
+   "v": 706026.96
+  },
+  {
+   "m": "cash",
+   "n": 2588,
+   "v": 3527733.82
+  },
+  {
+   "m": "telebirr",
+   "n": 1103,
+   "v": 1495506.78
+  }
+ ],
+ "low_stock": 5,
+ "plan_top": [
+  {
+   "id": 25,
+   "code": "DY-003",
+   "name": "Eggs (30 pcs)",
+   "category": "Dairy & Eggs",
+   "stock_qty": 0,
+   "reorder_level": 15,
+   "daily_demand": 6.93,
+   "reorder_point": 49.6,
+   "days_of_cover": 0.0,
+   "suggested_order": 99,
+   "urgent": true
+  },
+  {
+   "id": 14,
+   "code": "CE-001",
+   "name": "Sunflower Oil 3L",
+   "category": "Cooking Essentials",
+   "stock_qty": 4,
+   "reorder_level": 20,
+   "daily_demand": 9.64,
+   "reorder_point": 65.7,
+   "days_of_cover": 0.4,
+   "suggested_order": 130,
+   "urgent": true
+  },
+  {
+   "id": 1,
+   "code": "GR-001",
+   "name": "Teff Flour 5kg",
+   "category": "Grains & Cereals",
+   "stock_qty": 6,
+   "reorder_level": 25,
+   "daily_demand": 8.29,
+   "reorder_point": 60.0,
+   "days_of_cover": 0.7,
+   "suggested_order": 113,
+   "urgent": true
+  },
+  {
+   "id": 9,
+   "code": "SP-002",
+   "name": "Shiro Powder 500g",
+   "category": "Spices & Sauces",
+   "stock_qty": 8,
+   "reorder_level": 45,
+   "daily_demand": 9.36,
+   "reorder_point": 67.7,
+   "days_of_cover": 0.9,
+   "suggested_order": 126,
+   "urgent": true
+  },
+  {
+   "id": 18,
+   "code": "BE-001",
+   "name": "Bottled Water 1.5L",
+   "category": "Beverages",
+   "stock_qty": 12,
+   "reorder_level": 60,
+   "daily_demand": 5.93,
+   "reorder_point": 42.6,
+   "days_of_cover": 2.0,
+   "suggested_order": 73,
+   "urgent": true
+  },
+  {
+   "id": 23,
+   "code": "DY-001",
+   "name": "Fresh Milk 1L",
+   "category": "Dairy & Eggs",
+   "stock_qty": 65,
+   "reorder_level": 30,
+   "daily_demand": 9.07,
+   "reorder_point": 61.4,
+   "days_of_cover": 7.2,
+   "suggested_order": 60,
+   "urgent": false
+  }
+ ],
+ "backtest": {
+  "mape": 67.3,
+  "rmse": 3.9,
+  "n": 350,
+  "accuracy": 32.7
+ },
+ "forecast_sample": {
+  "points": [
+   {
+    "date": "2026-11-04",
+    "weekday": "Wed",
+    "qty": 7.5,
+    "low": 0.0,
+    "high": 15.9
+   },
+   {
+    "date": "2026-11-05",
+    "weekday": "Thu",
+    "qty": 7.2,
+    "low": 0.0,
+    "high": 15.6
+   },
+   {
+    "date": "2026-11-06",
+    "weekday": "Fri",
+    "qty": 9.7,
+    "low": 1.3,
+    "high": 18.2
+   },
+   {
+    "date": "2026-11-07",
+    "weekday": "Sat",
+    "qty": 10.8,
+    "low": 2.3,
+    "high": 19.2
+   },
+   {
+    "date": "2026-11-08",
+    "weekday": "Sun",
+    "qty": 10.9,
+    "low": 2.3,
+    "high": 19.4
+   },
+   {
+    "date": "2026-11-09",
+    "weekday": "Mon",
+    "qty": 7.7,
+    "low": 0.0,
+    "high": 16.3
+   },
+   {
+    "date": "2026-11-10",
+    "weekday": "Tue",
+    "qty": 6.8,
+    "low": 0.0,
+    "high": 15.4
+   }
+  ],
+  "avg_daily": 8.29,
+  "recent_daily": 8.29,
+  "trend_pct": -0.0,
+  "slope": 0.0079,
+  "sigma": 5.03,
+  "confidence": 39.3
+ },
+ "recs": [
+  {
+   "id": 9,
+   "name": "Shiro Powder 500g",
+   "code": "SP-002",
+   "price": 55.0,
+   "stock_qty": 8,
+   "category": "Spices & Sauces",
+   "score": 3.49,
+   "lift": 2.89,
+   "reason": "Often bought together with items in the basket"
+  },
+  {
+   "id": 15,
+   "name": "Sunflower Oil 1L",
+   "code": "CE-002",
+   "price": 235.0,
+   "stock_qty": 196,
+   "category": "Cooking Essentials",
+   "score": 2.72,
+   "lift": 2.39,
+   "reason": "Often bought together with items in the basket"
+  },
+  {
+   "id": 37,
+   "name": "Toothpaste 100ml",
+   "code": "PC-002",
+   "price": 85.0,
+   "stock_qty": 209,
+   "category": "Personal Care",
+   "score": 1.26,
+   "lift": 1.18,
+   "reason": "Popular item in the same category"
+  },
+  {
+   "id": 25,
+   "name": "Eggs (30 pcs)",
+   "code": "DY-003",
+   "price": 260.0,
+   "stock_qty": 0,
+   "category": "Dairy & Eggs",
+   "score": 1.26,
+   "lift": 1.05,
+   "reason": "Popular item in the same category"
+  },
+  {
+   "id": 20,
+   "name": "Mango Juice 1L",
+   "code": "BE-003",
+   "price": 95.0,
+   "stock_qty": 96,
+   "category": "Beverages",
+   "score": 1.23,
+   "lift": 1.23,
+   "reason": "Often bought together with items in the basket"
+  }
+ ],
+ "lines_per_invoice_mean": 5.34,
+ "lines_per_invoice_max": 17,
+ "peak_day": {
+  "d": "2026-10-18",
+  "v": 60578.09
+ }
+}

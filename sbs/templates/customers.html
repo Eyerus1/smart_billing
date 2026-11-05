@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Customers{% endblock %}
+{% block crumb %}Customers{% endblock %}
+{% block body %}
+<div class="row" style="justify-content:space-between;margin-bottom:14px">
+  <div>
+    <h1 style="margin:0">Customers</h1>
+    <p class="muted small" style="margin:0">{{ rows|length }} record(s) · UC-10 / UC-11</p>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:14px">
+  <div class="hd">
+    <form method="get" class="row" style="margin:0">
+      <input name="q" value="{{ q }}" placeholder="Name, phone or code" style="width:240px">
+      <button class="btn" type="submit">Search</button>
+    </form>
+  </div>
+  <div class="bd tight">
+    <table>
+      <thead><tr><th>Code</th><th>Name</th><th>Phone</th><th>E-mail</th>
+        <th class="num">Visits</th><th class="num">Spent</th><th class="num">Points</th><th></th></tr></thead>
+      <tbody>
+      {% for c in rows %}
+        <tr>
+          <td class="mono small">{{ c.code }}</td>
+          <td><b>{{ c.name }}</b><div class="small muted">{{ c.address or '' }}</div></td>
+          <td class="small mono">{{ c.phone or '—' }}</td>
+          <td class="small muted">{{ c.email or '—' }}</td>
+          <td class="num mono">{{ c.visits }}</td>
+          <td class="num mono">{{ money(c.spent) }}</td>
+          <td class="num mono">{{ c.loyalty_points }}</td>
+          <td style="text-align:right;white-space:nowrap">
+            {% if current_user.role in ['admin','manager'] %}
+            <a class="btn sm" href="{{ url_for('catalog.customer_detail', cid=c.id) }}">History</a>
+            <button class="btn sm" onclick='editCustomer({{ c.id }}, {{ c.name|tojson }}, {{ (c.phone or "")|tojson }}, {{ (c.email or "")|tojson }}, {{ (c.address or "")|tojson }})'>Edit</button>
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="8" class="empty">No customers found.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if current_user.role in ['admin','manager'] %}
+<div class="card">
+  <div class="hd"><h2 style="margin:0" id="ctitle">Add customer</h2></div>
+  <div class="bd">
+    <form method="post" action="{{ url_for('catalog.customer_save') }}">
+      <input type="hidden" name="id" id="c_id">
+      <div class="grid g4">
+        <div class="field"><label class="f">Full name *</label><input name="name" id="c_name" required></div>
+        <div class="field"><label class="f">Phone</label><input name="phone" id="c_phone"></div>
+        <div class="field"><label class="f">E-mail</label><input name="email" id="c_email" type="email"></div>
+        <div class="field"><label class="f">Address</label><input name="address" id="c_address"></div>
+      </div>
+      <button class="btn primary" type="submit">Save customer</button>
+    </form>
+  </div>
+</div>
+<script>
+function editCustomer(id, name, phone, email, address){
+  document.getElementById('ctitle').textContent = 'Edit customer';
+  c_id.value = id; c_name.value = name; c_phone.value = phone;
+  c_email.value = email; c_address.value = address;
+  window.scrollTo({top: document.body.scrollHeight, behavior:'smooth'});
+}
+</script>
+{% endif %}
+{% endblock %}

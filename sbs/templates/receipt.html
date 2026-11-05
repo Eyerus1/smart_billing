@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Receipt {{ inv.invoice_no }}{% endblock %}
+{% block crumb %}Receipt · {{ inv.invoice_no }}{% endblock %}
+{% block body %}
+<div class="row noprint" style="justify-content:space-between;margin-bottom:14px">
+  <div>
+    <h1 style="margin:0">Invoice {{ inv.invoice_no }}</h1>
+    <p class="muted small" style="margin:0">{{ inv.created_at }} · {{ inv.payment_method|upper }}</p>
+  </div>
+  <div class="row">
+    <a class="btn" href="{{ url_for('billing.invoices') }}">All invoices</a>
+    <button class="btn primary" onclick="window.print()">Print / save as PDF</button>
+  </div>
+</div>
+
+<div class="receipt">
+  <h2>{{ store_name }}</h2>
+  <div style="text-align:center" class="small">Debre Berhan, Ethiopia</div>
+  <hr>
+  <div><b>Invoice:</b> {{ inv.invoice_no }}</div>
+  <div><b>Date:</b> {{ inv.created_at }}</div>
+  <div><b>Cashier:</b> {{ cashier.full_name if cashier else '—' }}</div>
+  <div><b>Customer:</b> {{ customer.name if customer else 'Walk-in' }}</div>
+  <hr>
+  <table>
+    <thead><tr><th>Item</th><th style="text-align:center">Qty</th><th style="text-align:right">Amount</th></tr></thead>
+    <tbody>
+    {% for it in items %}
+      <tr>
+        <td>{{ it.product_name }}<div style="color:#6b7280;font-size:11px">{{ money(it.unit_price) }}</div></td>
+        <td style="text-align:center">{{ it.qty }}</td>
+        <td style="text-align:right">{{ money(it.line_total) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <hr>
+  <table>
+    <tr><td>Subtotal</td><td style="text-align:right">{{ money(inv.subtotal) }}</td></tr>
+    {% if inv.discount %}<tr><td>Discount</td><td style="text-align:right">-{{ money(inv.discount) }}</td></tr>{% endif %}
+    <tr><td>VAT</td><td style="text-align:right">{{ money(inv.tax) }}</td></tr>
+    <tr><td><b>TOTAL</b></td><td style="text-align:right"><b>{{ money(inv.total) }} {{ currency }}</b></td></tr>
+    <tr><td>Paid ({{ inv.payment_method }})</td><td style="text-align:right">{{ money(inv.amount_paid) }}</td></tr>
+    <tr><td>Change</td><td style="text-align:right">{{ money(inv.change_due) }}</td></tr>
+  </table>
+  <hr>
+  {% if customer and customer.loyalty_points %}
+  <div class="small">Loyalty points: {{ customer.loyalty_points }}</div>
+  {% endif %}
+  <div class="small" style="text-align:center;margin-top:10px">
+    Thank you for shopping with us!<br>Keep this receipt for returns and exchanges.
+  </div>
+</div>
+{% endblock %}
