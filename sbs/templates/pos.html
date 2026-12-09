@@ -13,6 +13,19 @@
           {% if q %}<a class="btn ghost" href="{{ url_for('billing.pos') }}">Clear</a>{% endif %}
         </form>
       </div>
+      <div class="bd" style="border-bottom:1px solid var(--line)">
+        <form method="post" action="{{ url_for('billing.add_by_code') }}" class="row"
+              style="align-items:flex-end">
+          <div style="flex:1;min-width:220px">
+            <label class="f" for="barcode">Scan barcode or enter product code</label>
+            <input id="barcode" name="code" type="text" autocomplete="off" autocapitalize="off"
+                   spellcheck="false" autofocus required>
+          </div>
+          <input type="hidden" name="qty" value="1">
+          <button class="btn primary" type="submit">Add scanned item</button>
+        </form>
+        <div class="hint">A keyboard-style scanner can scan the code and press Enter to add one item.</div>
+      </div>
       <div class="bd tight">
         <div class="scroll">
         <table>
@@ -121,29 +134,21 @@
 
           <div class="field" style="margin-top:10px">
             <label class="f">Customer (optional, links loyalty &amp; history)</label>
-            <select name="customer_id">
+            <select name="customer_id" id="customer_id" onchange="setPayerFromCustomer()">
               <option value="">Walk-in customer</option>
-              {% for c in customers %}<option value="{{ c.id }}">{{ c.name }} · {{ c.code }}</option>{% endfor %}
+              {% for c in customers %}<option value="{{ c.id }}" data-name="{{ c.name }}" data-email="{{ c.email or '' }}">{{ c.name }} · {{ c.code }}{% if c.username %} (@{{ c.username }}){% endif %}</option>{% endfor %}
             </select>
           </div>
-          <div class="grid g2">
-            <div class="field">
-              <label class="f">Payment method</label>
-              <select name="payment_method">
-                <option value="cash">Cash</option>
-                <option value="telebirr">Telebirr</option>
-                <option value="card">Card</option>
-              </select>
-            </div>
-            <div class="field">
-              <label class="f">Amount received</label>
-              <input name="amount_paid" id="paid" type="number" step="0.01" value="{{ '%.2f'|format(total) }}">
-            </div>
+          <div class="field">
+            <label class="f" for="payer_name">Payer name</label>
+            <input id="payer_name" name="payer_name" required>
           </div>
-          <div class="row" style="justify-content:space-between;font-size:13px;margin-bottom:10px">
-            <span class="muted">Change due</span><b class="mono" id="changev">0.00</b>
+          <div class="field">
+            <label class="f" for="payer_email">Payer e-mail</label>
+            <input id="payer_email" name="payer_email" type="email" required>
           </div>
-          <button class="btn primary" style="width:100%;justify-content:center" type="submit">Complete sale &amp; print receipt</button>
+          <p class="hint">The customer completes payment on Chapa before the sale is recorded.</p>
+          <button class="btn primary" style="width:100%;justify-content:center" type="submit">Continue to Chapa</button>
         </form>
         <form method="post" action="{{ url_for('billing.clear') }}" style="margin-top:8px">
           <button class="btn" style="width:100%;justify-content:center">Void basket</button>
@@ -155,27 +160,19 @@
 </div>
 
 <script>
-const TOTAL = {{ '%.2f'|format(total) }};
-let current = TOTAL;
+function setPayerFromCustomer(){
+  const option = document.querySelector('#customer_id option:checked');
+  if (option && option.value) {
+    document.getElementById('payer_name').value = option.dataset.name || '';
+    document.getElementById('payer_email').value = option.dataset.email || '';
+  }
+}
 async function recalc(){
   const d = document.getElementById('discount').value || 0;
   const r = await fetch("{{ url_for('billing.api_totals') }}?discount=" + encodeURIComponent(d));
   const j = await r.json();
   document.getElementById('totalv').textContent = j.total.toFixed(2) + " {{ currency }}";
   document.getElementById('taxv').textContent = j.tax.toFixed(2);
-  current = j.total;
-  document.getElementById('paid').value = current.toFixed(2);
-  change();
 }
-function change(){
-  const p = parseFloat(document.getElementById('paid').value || 0);
-  document.getElementById('changev').textContent = (p - current).toFixed(2);
-}
-document.getElementById('paid').addEventListener('input', change);
-document.getElementById('pay').addEventListener('submit', e => {
-  const p = parseFloat(document.getElementById('paid').value || 0);
-  if (p + 0.001 < current) { e.preventDefault(); alert('Amount received is less than the total.'); }
-});
-change();
 </script>
 {% endblock %}
